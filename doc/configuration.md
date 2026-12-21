@@ -16,6 +16,7 @@ require('unreal').setup({
     uproject_limits = 5,
     cmd_abbreviations = {},
     clangd_build_args = { "-NoExecCodeGenActions" },
+    projectfiles_build_args = {},
     extensions = {},
 })
 ```
@@ -47,6 +48,14 @@ cmd_abbreviations = { uo = "Project Open", uc = "Build Clangd" }
 ## clangd_build_args
 
 Extra arguments for the UnrealBuildTool `-mode=GenerateClangDatabase` call made by [Build Clangd](#build). Each entry is one argument.
+
+## projectfiles_build_args
+
+Extra arguments for the UnrealBuildTool `-projectfiles` call made by [Build ProjectFiles](#build). Each entry is one argument. Empty by default, so UnrealBuildTool picks the platform's project format. Common ones: `-VSCode`, `-CMakefile`, `-Makefile`, `-2022` (Visual Studio 2022), `-XCodeProjectFiles`, `-Rider`, and `-engine` to add the engine source (source builds).
+
+```lua
+projectfiles_build_args = { "-VSCode" }
+```
 
 ## extensions
 

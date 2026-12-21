@@ -208,6 +208,22 @@ RunUBT.sh <Project>Editor <Platform> Development -project=<uproject> -Rebuild -W
 
 Output, `-WaitMutex` and errors work as in `Build Editor`: if the clean or the build fails, shows an error with the exit code, puts the compiler errors in the quickfix list and opens it.
 
+### Build ProjectFiles
+
+<!-- panvimdoc-include-comment
+```vimdoc
+                                                  *:Unreal-Build-ProjectFiles*
+```
+-->
+
+Generate IDE project files for the `.uproject`, like the engine's `GenerateProjectFiles` script, without needing that script (launcher engines do not have it). Runs UnrealBuildTool the same way as `Build Clangd`:
+
+```sh
+RunUBT.sh -projectfiles <projectfiles_build_args> -project=<uproject> -game
+```
+
+The format is UnrealBuildTool's default for the platform (Visual Studio on Windows, Xcode on Mac, Makefile on Linux). Pick another or include the engine source with [projectfiles_build_args](#projectfiles_build_args), e.g. `{ "-VSCode" }` or `{ "-CMakefile", "-engine" }`. Output shows in a terminal split. If it fails, shows an error with the exit code; errors in the output go to the quickfix list as in `Build Editor`.
+
 ## Code
 
 ### Code Impl

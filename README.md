@@ -111,6 +111,9 @@ require('unreal').setup({
         "-NoExecCodeGenActions",
     },
 
+    -- Extra arguments for the UnrealBuildTool -projectfiles call of Build ProjectFiles, e.g. { "-VSCode" }.
+    projectfiles_build_args = {},
+
     -- Optional integrations, none enabled by default. See Extensions below.
     extensions = {},
 })
@@ -158,6 +161,7 @@ All functionality is exposed through a single command (`:Unreal` by default, see
 | `:Unreal Build Config` | Open a project, user or engine `BuildConfiguration.xml` |
 | `:Unreal Build Editor` | Compile the project's editor target; compiler errors go to the quickfix list |
 | `:Unreal Build CleanEditor` | Delete the editor target's build output, then compile it again |
+| `:Unreal Build ProjectFiles` | Generate IDE project files for the `.uproject`, without the `GenerateProjectFiles` script |
 | `:Unreal Code SwitchSourceHeader` | Switch between the current header and its matching source file (falls back to clangd) |
 | `:Unreal Code Impl` | Generate a `.cpp` implementation stub for the function under the cursor (in a header) |
 | `:Unreal Code Macro` | Complete a `UCLASS`/`USTRUCT`/`UFUNCTION`/`UPROPERTY` attribute under the cursor |

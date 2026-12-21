@@ -4,6 +4,7 @@
 :Unreal-Build-CleanEditor	unreal.txt	/*:Unreal-Build-CleanEditor*
 :Unreal-Build-Config	unreal.txt	/*:Unreal-Build-Config*
 :Unreal-Build-Editor	unreal.txt	/*:Unreal-Build-Editor*
+:Unreal-Build-ProjectFiles	unreal.txt	/*:Unreal-Build-ProjectFiles*
 :Unreal-Code-Impl	unreal.txt	/*:Unreal-Code-Impl*
 :Unreal-Code-Macro	unreal.txt	/*:Unreal-Code-Macro*
 :Unreal-Code-SwitchSourceHeader	unreal.txt	/*:Unreal-Code-SwitchSourceHeader*
@@ -33,6 +34,7 @@ unreal-config-command_lead	unreal.txt	/*unreal-config-command_lead*
 unreal-config-custom_treesitter	unreal.txt	/*unreal-config-custom_treesitter*
 unreal-config-engine_source	unreal.txt	/*unreal-config-engine_source*
 unreal-config-extensions	unreal.txt	/*unreal-config-extensions*
+unreal-config-projectfiles_build_args	unreal.txt	/*unreal-config-projectfiles_build_args*
 unreal-config-uproject_limits	unreal.txt	/*unreal-config-uproject_limits*
 unreal-engine-path	unreal.txt	/*unreal-engine-path*
 unreal-engine-path-engine-from-source	unreal.txt	/*unreal-engine-path-engine-from-source*
