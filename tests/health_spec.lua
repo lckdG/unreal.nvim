@@ -133,6 +133,13 @@ describe("health", function()
                 texts = { [5] = "version", [6] = "Epic Games Launcher" },
             },
             {
+                name = "launcher engine, Build script only",
+                files = { EDITOR, "Engine/Build/BatchFiles/Linux/Build.sh" },
+                version = true,
+                kinds = { "warn", "ok", "ok", "ok", "ok", "ok", "ok" },
+                texts = { [7] = "no RunUBT script" },
+            },
+            {
                 name = "registered source build, all tools and build scripts",
                 files = SOURCE_TREE,
                 kind = "source",
