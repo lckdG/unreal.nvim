@@ -464,14 +464,41 @@ describe("project", function()
     end)
 
     describe("BuildEditorClean", function()
+        local confirms
+
         before_each(function()
             vim.fn.setqflist({}, "f")
             h.fake_platform("Linux")
+            confirms = h.spy(vim.fn, "confirm", 1)
         end)
 
         local function run(code, chunks)
             return h.run_job(project.BuildEditorClean, code, chunks)
         end
+
+        for _, answer in ipairs({ 2, 0 }) do
+            it("confirm answer " .. answer .. " -> UBT not called", function()
+                h.project({ ["Game.uproject"] = {} })
+                confirms = h.spy(vim.fn, "confirm", answer)
+                local state = run(0)
+                assert.are.equal(1, #confirms)
+                assert.are.equal(0, #state.calls)
+            end)
+        end
+
+        it("confirm names the Editor target and defaults to No", function()
+            h.project({ ["Game.uproject"] = {} })
+            run(0)
+            assert.is_not_nil(confirms[1][1]:find("GameEditor", 1, true))
+            assert.are.equal(2, confirms[1][3])
+        end)
+
+        it("no engine tools -> no confirm", function()
+            h.project({ ["Game.uproject"] = {} })
+            use_tools(false)
+            run(0)
+            assert.are.equal(0, #confirms)
+        end)
 
         it("no engine tools -> error, UBT not called", function()
             h.project({ ["Game.uproject"] = {} })
