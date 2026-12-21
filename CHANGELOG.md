@@ -2,6 +2,12 @@
 
 All notable changes to unreal.nvim are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- `:Unreal Build Clangd`, `Build Editor` and `Build CleanEditor` work on engines without a `RunUBT` script (older versions): they run the engine's `Build` script instead. `:checkhealth unreal` reports that script instead of warning.
+
 ## [0.4.3] - 2026-11-20
 
 ### Added

@@ -186,6 +186,8 @@ Compile the project's C++ code so the Unreal editor can open it, without the edi
 RunUBT.sh <Project>Editor <Platform> Development -project=<uproject> -WaitMutex
 ```
 
+`RunUBT.sh` is `RunUBT.bat` on Windows. An engine without it uses its `Build` script with the same arguments.
+
 Output shows in a terminal split that follows the end of the output. `-WaitMutex` makes the build wait instead of failing when another UnrealBuildTool build (for example from the editor) is already running.
 
 If the build fails, shows an error with the exit code, puts the compiler errors (file, line, message) in the quickfix list and opens it. Warnings are left out. No compiler errors found (e.g. the failure was not in C++ code): the quickfix list is left as it was; read the terminal output.

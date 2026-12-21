@@ -246,6 +246,11 @@ function M.ParseUbtPath(engineDir)
     return helpers.path.Exists(path), path
 end
 
+---Build the path of the engine's `Build` script, used instead of `RunUBT` when that is missing
+---(older engines): `Engine/Build/BatchFiles/<Platform>/Build.sh` (`BatchFiles/Build.bat` on Windows).
+---@param engineDir string?
+---@return boolean ok the script exists
+---@return string? path built even when the script is missing
 function M.ParseBuildScriptPath(engineDir)
     if engineDir == nil then
         return false, nil
@@ -436,7 +441,7 @@ function M.GetEngineKind(engineDir)
     return entry and "source" or nil
 end
 
----Find the engine tools (editor, UnrealBuildTool's `RunUBT` script) for a project and pass them to `callback`.
+---Find the engine tools (editor, UnrealBuildTool's `RunUBT` or `Build` script) for a project and pass them to `callback`.
 ---Uses the engine from `ResolveEngine`; when there is none, it asks for a folder.
 ---The typed folder is not remembered.
 ---`callback(nil)` when the prompt is cancelled or the folder is not a valid engine.

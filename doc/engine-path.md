@@ -10,7 +10,7 @@ Installed engines are read when Neovim starts:
 
 An engine folder is accepted when it has a readable `Engine/Build/Build.version`. Each command then checks what it needs:
 
-- `Build Clangd` needs `Engine/Build/BatchFiles/RunUBT.sh` (`RunUBT.bat` on Windows), the engine's script that runs UnrealBuildTool. The script sets up the engine's `dotnet` and builds UnrealBuildTool when needed.
+- `Build Clangd`, `Build Editor` and `Build CleanEditor` need `Engine/Build/BatchFiles/RunUBT.sh` (`RunUBT.bat` on Windows), the engine's script that runs UnrealBuildTool. The script sets up the engine's `dotnet` and builds UnrealBuildTool when needed. Engines without it (older versions) use their `Build` script instead: `Engine/Build/BatchFiles/<Platform>/Build.sh` (`Engine\Build\BatchFiles\Build.bat` on Windows).
 - `Project Open` needs the editor.
 
 Commands use, in order:

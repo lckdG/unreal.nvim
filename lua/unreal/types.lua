@@ -50,7 +50,7 @@
 ---@field BuildConfig string?
 ---@field EngineExe string[]?
 ---@field UnrealBuildTool string?
----@field BuildScript string?
+---@field BuildScript string? engine's `Build` script, used when the `RunUBT` script (`UnrealBuildTool`) is missing
 
 ---@class (exact) unreal.EngineSourceScripts
 ---@field Setup string

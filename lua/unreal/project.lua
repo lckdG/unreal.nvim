@@ -153,7 +153,8 @@ end
 ---Extra UnrealBuildTool arguments come from the `clangd_build_args` option.
 ---Runs the engine's `RunUBT` script (`Engine/Build/BatchFiles/RunUBT.sh`, `.bat` on Windows), which
 ---sets up the engine's `dotnet` and compiles UnrealBuildTool itself when needed, so it also works on an
----engine built from source before the editor is compiled. Shows an error if the build or copy fails.
+---engine built from source before the editor is compiled. Engines without `RunUBT` use their `Build` script.
+---Shows an error if the build or copy fails.
 function M.RebuildClangd()
     M.EnsureUproject(function()
         local uprojectPath = M.UprojectPath
