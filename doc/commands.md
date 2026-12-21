@@ -200,7 +200,7 @@ If the build fails, shows an error with the exit code, puts the compiler errors 
 ```
 -->
 
-Like `Build Editor`, but deletes the project's previous build output first and then compiles everything again. Use it when an incremental build behaves oddly, for example after moving files, changing `.Build.cs` modules or switching engine versions. Slower than `Build Editor`, because nothing is reused. UnrealBuildTool does both steps in one run:
+Like `Build Editor`, but deletes the project's previous build output first and then compiles everything again. Use it when an incremental build behaves oddly, for example after moving files, changing `.Build.cs` modules or switching engine versions. Slower than `Build Editor`, because nothing is reused. Asks for confirmation first (defaults to No). UnrealBuildTool does both steps in one run:
 
 ```sh
 RunUBT.sh <Project>Editor <Platform> Development -project=<uproject> -Rebuild -WaitMutex

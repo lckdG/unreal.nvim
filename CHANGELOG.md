@@ -9,6 +9,10 @@ All notable changes to unreal.nvim are listed here. The format follows [Keep a C
 - `:Unreal Build ProjectFiles`: generate IDE project files for the `.uproject` with UnrealBuildTool (`-projectfiles`), without the engine's `GenerateProjectFiles` script. Runs through the same `RunUBT` / `Build` script as `Build Clangd`.
 - `projectfiles_build_args` option: extra UnrealBuildTool arguments for `Build ProjectFiles`, e.g. `{ "-VSCode" }`.
 
+### Changed
+
+- `:Unreal Build CleanEditor` asks for confirmation before deleting the build output (defaults to No).
+
 ### Fixed
 
 - `:Unreal Build Clangd`, `Build Editor` and `Build CleanEditor` work on engines without a `RunUBT` script (older versions): they run the engine's `Build` script instead. `:checkhealth unreal` reports that script instead of warning.
