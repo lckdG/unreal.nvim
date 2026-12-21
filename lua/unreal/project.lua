@@ -11,6 +11,12 @@ local M = {}
 M.ProjectRoot = nil
 M.UprojectPath = nil
 
+---@param tools unreal.EngineTools?
+---@return string? path the RunUBT script, else the engine's Build script
+local function getBuildTool(tools)
+    return tools and (tools.UnrealBuildTool or tools.BuildScript)
+end
+
 local function sendToQuickfix(errors)
     if errors and #errors > 0 then
         vim.fn.setqflist(errors, " ")
@@ -147,16 +153,16 @@ end
 ---Extra UnrealBuildTool arguments come from the `clangd_build_args` option.
 ---Runs the engine's `RunUBT` script (`Engine/Build/BatchFiles/RunUBT.sh`, `.bat` on Windows), which
 ---sets up the engine's `dotnet` and compiles UnrealBuildTool itself when needed, so it also works on an
----engine built from source before the editor is compiled. Shows an error if the build or copy fails.
+---engine built from source before the editor is compiled. Engines without `RunUBT` use their `Build` script.
+---Shows an error if the build or copy fails.
 function M.RebuildClangd()
     M.EnsureUproject(function()
         local uprojectPath = M.UprojectPath
         engine.FindEngineTools(uprojectPath, function(tools)
-            if tools and tools.UnrealBuildTool then
+            local buildTool = getBuildTool(tools)
+            if buildTool then
                 local projectName = vim.fn.fnamemodify(uprojectPath, ":t:r")
                 local projectEditor = projectName .. "Editor"
-
-                local buildTool = tools.UnrealBuildTool
 
                 local commandParts = {
                     buildTool,
@@ -285,11 +291,10 @@ function M.BuildEditor()
     M.EnsureUproject(function()
         local uprojectPath = M.UprojectPath
         engine.FindEngineTools(uprojectPath, function(tools)
-            if tools and tools.UnrealBuildTool then
+            local buildTool = getBuildTool(tools)
+            if buildTool then
                 local projectName = vim.fn.fnamemodify(uprojectPath, ":t:r")
                 local projectEditor = projectName .. "Editor"
-
-                local buildTool = tools.UnrealBuildTool
 
                 local commandParts = {
                     buildTool,
@@ -318,11 +323,15 @@ function M.BuildEditorClean()
     M.EnsureUproject(function()
         local uprojectPath = M.UprojectPath
         engine.FindEngineTools(uprojectPath, function(tools)
-            if tools and tools.UnrealBuildTool then
+            local buildTool = getBuildTool(tools)
+            if buildTool then
                 local projectName = vim.fn.fnamemodify(uprojectPath, ":t:r")
                 local projectEditor = projectName .. "Editor"
 
-                local buildTool = tools.UnrealBuildTool
+                local message = "Delete " .. projectEditor .. "'s build output and compile everything again?"
+                if vim.fn.confirm(message, "Yes\nNo", 2) ~= 1 then
+                    return
+                end
 
                 local commandParts = {
                     buildTool,
@@ -340,6 +349,41 @@ function M.BuildEditorClean()
                         sendToQuickfix(errors)
                         return
                     end
+                end)
+            else
+                helpers.log.Notify("Unable to retrieve engine tools!", logLevel.ERROR)
+            end
+        end)
+    end)
+end
+
+---`:Unreal Build ProjectFiles`: generate IDE project files for the `.uproject` (Visual Studio,
+---Xcode, Makefile, ... by platform) with UnrealBuildTool, like the engine's `GenerateProjectFiles`
+---script but without needing it. Runs in a terminal split through the same `RunUBT` / `Build` script
+---as `Build Clangd`. Extra UnrealBuildTool arguments (e.g. `-VSCode`, `-engine`) come from the
+---`projectfiles_build_args` option. Shows an error with the exit code if it fails.
+function M.GenerateProjectFiles()
+    M.EnsureUproject(function()
+        local uprojectPath = M.UprojectPath
+        engine.FindEngineTools(uprojectPath, function(tools)
+            local buildTool = getBuildTool(tools)
+            if buildTool then
+                local commandParts = vim.iter({
+                    { buildTool, "-projectfiles" },
+                    config.GetProjectFilesBuildArgs(),
+                    { "-project=" .. uprojectPath, "-game" },
+                })
+                    :flatten()
+                    :totable()
+
+                require("unreal.job").Start(commandParts, function(code, errors)
+                    if code ~= 0 then
+                        helpers.log.Notify("Generate project files failed (" .. code .. ")", logLevel.ERROR)
+                        sendToQuickfix(errors)
+                        return
+                    end
+
+                    helpers.log.Notify("Project files generated!", logLevel.INFO)
                 end)
             else
                 helpers.log.Notify("Unable to retrieve engine tools!", logLevel.ERROR)

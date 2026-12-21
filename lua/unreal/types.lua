@@ -25,6 +25,7 @@
 ---@field uproject_limits number
 ---@field cmd_abbreviations table?
 ---@field clangd_build_args table?
+---@field projectfiles_build_args table?
 ---@field extensions table<string, table|boolean>
 
 --- Treesitter types
@@ -50,6 +51,7 @@
 ---@field BuildConfig string?
 ---@field EngineExe string[]?
 ---@field UnrealBuildTool string?
+---@field BuildScript string? engine's `Build` script, used when the `RunUBT` script (`UnrealBuildTool`) is missing
 
 ---@class (exact) unreal.EngineSourceScripts
 ---@field Setup string

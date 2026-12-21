@@ -1,5 +1,5 @@
 *unreal.txt*                      Neovim plugin for Unreal Engine C++ projects
-                               For NVIM v0.12    Last change: 2026 November 19
+                               For NVIM v0.12    Last change: 2026 December 21
 
 ==============================================================================
 Table of Contents                                   *unreal-table-of-contents*
@@ -19,6 +19,7 @@ Table of Contents                                   *unreal-table-of-contents*
   - uproject_limits                            |unreal-config-uproject_limits|
   - cmd_abbreviations                        |unreal-config-cmd_abbreviations|
   - clangd_build_args                        |unreal-config-clangd_build_args|
+  - projectfiles_build_args            |unreal-config-projectfiles_build_args|
   - extensions                                      |unreal-config-extensions|
 4. Extensions                                              |unreal-extensions|
   - Telescope                                    |unreal-extensions-telescope|
@@ -154,6 +155,7 @@ All options are optional. Defaults:
         uproject_limits = 5,
         cmd_abbreviations = {},
         clangd_build_args = { "-NoExecCodeGenActions" },
+        projectfiles_build_args = {},
         extensions = {},
     })
 <
@@ -201,6 +203,20 @@ CLANGD_BUILD_ARGS                            *unreal-config-clangd_build_args*
 
 Extra arguments for the UnrealBuildTool `-mode=GenerateClangDatabase` call made
 by Build Clangd |unreal-commands-build|. Each entry is one argument.
+
+
+PROJECTFILES_BUILD_ARGS                *unreal-config-projectfiles_build_args*
+
+Extra arguments for the UnrealBuildTool `-projectfiles` call made by Build
+ProjectFiles |unreal-commands-build|. Each entry is one argument. Empty by
+default, so UnrealBuildTool picks the platform’s project format. Common ones:
+`-VSCode`, `-CMakefile`, `-Makefile`, `-2022` (Visual Studio 2022),
+`-XCodeProjectFiles`, `-Rider`, and `-engine` to add the engine source (source
+builds).
+
+>lua
+    projectfiles_build_args = { "-VSCode" }
+<
 
 
 EXTENSIONS                                          *unreal-config-extensions*
@@ -483,6 +499,9 @@ editor code) in the `Development` configuration with UnrealBuildTool:
     RunUBT.sh <Project>Editor <Platform> Development -project=<uproject> -WaitMutex
 <
 
+`RunUBT.sh` is `RunUBT.bat` on Windows. An engine without it uses its `Build`
+script with the same arguments.
+
 Output shows in a terminal split that follows the end of the output.
 `-WaitMutex` makes the build wait instead of failing when another
 UnrealBuildTool build (for example from the editor) is already running.
@@ -501,7 +520,8 @@ Like `Build Editor`, but deletes the project’s previous build output first
 and then compiles everything again. Use it when an incremental build behaves
 oddly, for example after moving files, changing `.Build.cs` modules or
 switching engine versions. Slower than `Build Editor`, because nothing is
-reused. UnrealBuildTool does both steps in one run:
+reused. Asks for confirmation first (defaults to No). UnrealBuildTool does both
+steps in one run:
 
 >sh
     RunUBT.sh <Project>Editor <Platform> Development -project=<uproject> -Rebuild -WaitMutex
@@ -510,6 +530,26 @@ reused. UnrealBuildTool does both steps in one run:
 Output, `-WaitMutex` and errors work as in `Build Editor`: if the clean or the
 build fails, shows an error with the exit code, puts the compiler errors in the
 quickfix list and opens it.
+
+
+BUILD PROJECTFILES ~
+
+                                                  *:Unreal-Build-ProjectFiles*
+
+Generate IDE project files for the `.uproject`, like the engine’s
+`GenerateProjectFiles` script, without needing that script (launcher engines do
+not have it). Runs UnrealBuildTool the same way as `Build Clangd`:
+
+>sh
+    RunUBT.sh -projectfiles <projectfiles_build_args> -project=<uproject> -game
+<
+
+The format is UnrealBuildTool’s default for the platform (Visual Studio on
+Windows, Xcode on Mac, Makefile on Linux). Pick another or include the engine
+source with |unreal-config-projectfiles_build_args|, e.g. `{ "-VSCode" }` or `{
+"-CMakefile", "-engine" }`. Output shows in a terminal split. If it fails,
+shows an error with the exit code; errors in the output go to the quickfix list
+as in `Build Editor`.
 
 
 CODE                                                    *unreal-commands-code*
@@ -634,7 +674,7 @@ Installed engines are read when Neovim starts:
 An engine folder is accepted when it has a readable
 `Engine/Build/Build.version`. Each command then checks what it needs:
 
-- `Build Clangd` needs `Engine/Build/BatchFiles/RunUBT.sh` (`RunUBT.bat` on Windows), the engine’s script that runs UnrealBuildTool. The script sets up the engine’s `dotnet` and builds UnrealBuildTool when needed.
+- `Build Clangd`, `Build Editor`, `Build CleanEditor` and `Build ProjectFiles` need `Engine/Build/BatchFiles/RunUBT.sh` (`RunUBT.bat` on Windows), the engine’s script that runs UnrealBuildTool. The script sets up the engine’s `dotnet` and builds UnrealBuildTool when needed. Engines without it (older versions) use their `Build` script instead: `Engine/Build/BatchFiles/<Platform>/Build.sh` (`Engine\Build\BatchFiles\Build.bat` on Windows).
 - `Project Open` needs the editor.
 
 Commands use, in order:
@@ -693,7 +733,7 @@ Run `:checkhealth unreal` to check:
     - `source build, cloned into configured clone dir`: a checkout directly inside |unreal-config-engine_source| `clone_dir`
     - `source build`: any other source build registered on this machine (`Install.ini` on Linux, the registry on Windows)
     - `unknown`: a `SetPath` folder none of the above knows about (shown as info)
-- the engine’s editor and its `RunUBT` script (UnrealBuildTool); for a launcher engine, the advice is to verify it in the launcher
+- the engine’s editor and its `RunUBT` script (UnrealBuildTool), or its `Build` script when `RunUBT` is missing; for a launcher engine, the advice is to verify it in the launcher
 - for source builds, the `Setup`, `GenerateProjectFiles` and `Build` scripts that `Engine Build` runs
 - |unreal-config-engine_source| `clone_dir` exists (only shown as info when not set) and `git` is installed, for `Engine Checkout` and `Engine Build`
 

@@ -246,6 +246,26 @@ function M.ParseUbtPath(engineDir)
     return helpers.path.Exists(path), path
 end
 
+---Build the path of the engine's `Build` script, used instead of `RunUBT` when that is missing
+---(older engines): `Engine/Build/BatchFiles/<Platform>/Build.sh` (`BatchFiles/Build.bat` on Windows).
+---@param engineDir string?
+---@return boolean ok the script exists
+---@return string? path built even when the script is missing
+function M.ParseBuildScriptPath(engineDir)
+    if engineDir == nil then
+        return false, nil
+    end
+
+    local buildScript
+    if platform ~= "Win64" then
+        buildScript = vim.fs.joinpath(engineDir, "Engine", "Build", "BatchFiles", platform, "Build.sh")
+    else
+        buildScript = vim.fs.joinpath(engineDir, "Engine", "Build", "BatchFiles", "Build.bat")
+    end
+
+    return helpers.path.Exists(buildScript), buildScript
+end
+
 function M.IsRootEngineDirValid(engineDir)
     local version = M.GetEngineVersion(engineDir)
     return version and version ~= "0.0.0"
@@ -421,7 +441,7 @@ function M.GetEngineKind(engineDir)
     return entry and "source" or nil
 end
 
----Find the engine tools (editor, UnrealBuildTool's `RunUBT` script) for a project and pass them to `callback`.
+---Find the engine tools (editor, UnrealBuildTool's `RunUBT` or `Build` script) for a project and pass them to `callback`.
 ---Uses the engine from `ResolveEngine`; when there is none, it asks for a folder.
 ---The typed folder is not remembered.
 ---`callback(nil)` when the prompt is cancelled or the folder is not a valid engine.
@@ -470,14 +490,19 @@ function M.RetrieveTools(engineDir)
         BuildConfig = M.ParseBuildConfiguration(engineDir),
     }
 
+    local engineOk, engineExe = M.GetExecuteCmd(engineDir)
+    if engineOk then
+        result.EngineExe = engineExe
+    end
+
     local ubtOk, ubtPath = M.ParseUbtPath(engineDir)
     if ubtOk then
         result.UnrealBuildTool = ubtPath
     end
 
-    local engineOk, engineExe = M.GetExecuteCmd(engineDir)
-    if engineOk then
-        result.EngineExe = engineExe
+    local buildScriptOk, buildScriptPath = M.ParseBuildScriptPath(engineDir)
+    if buildScriptOk then
+        result.BuildScript = buildScriptPath
     end
 
     return result

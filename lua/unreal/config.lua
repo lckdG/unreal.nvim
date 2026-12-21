@@ -24,6 +24,7 @@ M.defaults = {
     clangd_build_args = {
         "-NoExecCodeGenActions",
     },
+    projectfiles_build_args = {},
     cmd_abbreviations = {},
     extensions = {},
 }
@@ -39,6 +40,10 @@ function M.GetClangdBuildArgs()
     end
 
     return args
+end
+
+function M.GetProjectFilesBuildArgs()
+    return M.opts.projectfiles_build_args or {}
 end
 
 function M.IsExtensionEnabled(name)

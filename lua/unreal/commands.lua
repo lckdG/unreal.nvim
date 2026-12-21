@@ -23,6 +23,7 @@ local function createCommands(config)
             Config = require("unreal.project").EditBuildConfiguration,
             Editor = require("unreal.project").BuildEditor,
             CleanEditor = require("unreal.project").BuildEditorClean,
+            ProjectFiles = require("unreal.project").GenerateProjectFiles,
         },
         Code = {
             Impl = require("unreal.impl").ImplementFunction,

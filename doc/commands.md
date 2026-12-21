@@ -186,6 +186,8 @@ Compile the project's C++ code so the Unreal editor can open it, without the edi
 RunUBT.sh <Project>Editor <Platform> Development -project=<uproject> -WaitMutex
 ```
 
+`RunUBT.sh` is `RunUBT.bat` on Windows. An engine without it uses its `Build` script with the same arguments.
+
 Output shows in a terminal split that follows the end of the output. `-WaitMutex` makes the build wait instead of failing when another UnrealBuildTool build (for example from the editor) is already running.
 
 If the build fails, shows an error with the exit code, puts the compiler errors (file, line, message) in the quickfix list and opens it. Warnings are left out. No compiler errors found (e.g. the failure was not in C++ code): the quickfix list is left as it was; read the terminal output.
@@ -198,13 +200,29 @@ If the build fails, shows an error with the exit code, puts the compiler errors 
 ```
 -->
 
-Like `Build Editor`, but deletes the project's previous build output first and then compiles everything again. Use it when an incremental build behaves oddly, for example after moving files, changing `.Build.cs` modules or switching engine versions. Slower than `Build Editor`, because nothing is reused. UnrealBuildTool does both steps in one run:
+Like `Build Editor`, but deletes the project's previous build output first and then compiles everything again. Use it when an incremental build behaves oddly, for example after moving files, changing `.Build.cs` modules or switching engine versions. Slower than `Build Editor`, because nothing is reused. Asks for confirmation first (defaults to No). UnrealBuildTool does both steps in one run:
 
 ```sh
 RunUBT.sh <Project>Editor <Platform> Development -project=<uproject> -Rebuild -WaitMutex
 ```
 
 Output, `-WaitMutex` and errors work as in `Build Editor`: if the clean or the build fails, shows an error with the exit code, puts the compiler errors in the quickfix list and opens it.
+
+### Build ProjectFiles
+
+<!-- panvimdoc-include-comment
+```vimdoc
+                                                  *:Unreal-Build-ProjectFiles*
+```
+-->
+
+Generate IDE project files for the `.uproject`, like the engine's `GenerateProjectFiles` script, without needing that script (launcher engines do not have it). Runs UnrealBuildTool the same way as `Build Clangd`:
+
+```sh
+RunUBT.sh -projectfiles <projectfiles_build_args> -project=<uproject> -game
+```
+
+The format is UnrealBuildTool's default for the platform (Visual Studio on Windows, Xcode on Mac, Makefile on Linux). Pick another or include the engine source with [projectfiles_build_args](#projectfiles_build_args), e.g. `{ "-VSCode" }` or `{ "-CMakefile", "-engine" }`. Output shows in a terminal split. If it fails, shows an error with the exit code; errors in the output go to the quickfix list as in `Build Editor`.
 
 ## Code
 

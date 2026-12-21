@@ -181,8 +181,11 @@ local function check_engine_path(uprojectPath)
     end
 
     local ubtOk, ubtPath = engine.ParseUbtPath(enginePath)
+    local buildScriptOk, buildScriptPath = engine.ParseBuildScriptPath(enginePath)
     if ubtOk then
         health.ok("UnrealBuildTool: " .. ubtPath)
+    elseif buildScriptOk then
+        health.ok("UnrealBuildTool: " .. buildScriptPath .. " (no RunUBT script, using the Build script)")
     elseif kind == "launcher" then
         health.warn("UnrealBuildTool: not found", "Needed by :Unreal Build Clangd; " .. reinstall)
     else

@@ -15,7 +15,7 @@ Run `:checkhealth unreal` to check:
   - `source build, cloned into configured clone dir`: a checkout directly inside [engine_source](#engine_source) `clone_dir`
   - `source build`: any other source build registered on this machine (`Install.ini` on Linux, the registry on Windows)
   - `unknown`: a `SetPath` folder none of the above knows about (shown as info)
-- the engine's editor and its `RunUBT` script (UnrealBuildTool); for a launcher engine, the advice is to verify it in the launcher
+- the engine's editor and its `RunUBT` script (UnrealBuildTool), or its `Build` script when `RunUBT` is missing; for a launcher engine, the advice is to verify it in the launcher
 - for source builds, the `Setup`, `GenerateProjectFiles` and `Build` scripts that `Engine Build` runs
 - [engine_source](#engine_source) `clone_dir` exists (only shown as info when not set) and `git` is installed, for `Engine Checkout` and `Engine Build`
 
