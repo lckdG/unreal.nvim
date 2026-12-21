@@ -141,6 +141,14 @@ describe("macros.CompleteMacro", function()
         return pickers[1]
     end
 
+    local function pick(picker, name)
+        local entry = vim.iter(picker.list):find(function(e)
+            return e.name == name
+        end)
+        assert.is_not_nil(entry, name .. " not offered")
+        picker.cb(entry)
+    end
+
     it("no clangd -> error notify", function()
         h.stub(vim.lsp, "get_clients", function()
             return {}
@@ -274,10 +282,7 @@ describe("macros.CompleteMacro", function()
             local node, id = getMacro()
             return node, id, { arguments = {}, metas = {} }
         end)
-        complete("UPROPERTY(VisibleAnywhere)", completions("EditAnywhere"), nil).cb({
-            text = "EditAnywhere",
-            isMeta = false,
-        })
+        pick(complete("UPROPERTY(VisibleAnywhere)", completions("EditAnywhere"), nil), "UP::EditAnywhere")
         assert.are.equal("\tUPROPERTY(VisibleAnywhere, EditAnywhere)", vim.api.nvim_get_current_line())
     end)
 
@@ -311,45 +316,40 @@ describe("macros.CompleteMacro", function()
     end)
 
     it("macro spanning several lines, cursor on first line -> inserted before ')'", function()
-        complete("UPROPERTY(VisibleAnywhere,", completions("EditAnywhere"), nil, '\tCategory="X")').cb({
-            text = "EditAnywhere",
-            isMeta = false,
-        })
+        pick(
+            complete("UPROPERTY(VisibleAnywhere,", completions("EditAnywhere"), nil, '\tCategory="X")'),
+            "UP::EditAnywhere"
+        )
         assert.are.same(
             { "\tUPROPERTY(VisibleAnywhere,", '\t\tCategory="X", EditAnywhere)' },
             vim.api.nvim_buf_get_lines(0, MACRO_ROW - 1, MACRO_ROW + 1, false)
         )
     end)
 
-    local spec = function(text)
-        return { text = text, isMeta = false }
-    end
-    local meta = function(text)
-        return { text = text, isMeta = true }
-    end
     for _, case in ipairs({
-        { "UPROPERTY()", spec("EditAnywhere"), "\tUPROPERTY(EditAnywhere)" },
-        { "UPROPERTY()", meta("ClampMin"), "\tUPROPERTY(meta = (ClampMin))" },
-        { "UPROPERTY(VisibleAnywhere)", spec("EditAnywhere"), "\tUPROPERTY(VisibleAnywhere, EditAnywhere)" },
-        { "UPROPERTY(VisibleAnywhere)", meta("ClampMin"), "\tUPROPERTY(VisibleAnywhere, meta = (ClampMin))" },
+        { "UPROPERTY()", "UP::EditAnywhere", "\tUPROPERTY(EditAnywhere)" },
+        { "UPROPERTY()", "UM::ClampMin", "\tUPROPERTY(meta = (ClampMin))" },
+        { "UPROPERTY(VisibleAnywhere)", "UP::EditAnywhere", "\tUPROPERTY(VisibleAnywhere, EditAnywhere)" },
+        { "UPROPERTY(VisibleAnywhere)", "UM::ClampMin", "\tUPROPERTY(VisibleAnywhere, meta = (ClampMin))" },
         {
             'UPROPERTY(VisibleAnywhere, meta=(ClampMin="0"))',
-            spec("EditAnywhere"),
+            "UP::EditAnywhere",
             '\tUPROPERTY(VisibleAnywhere, EditAnywhere, meta=(ClampMin="0"))',
         },
         {
             'UPROPERTY(VisibleAnywhere, meta=(ClampMin="0"))',
-            meta("ClampMax"),
+            "UM::ClampMax",
             '\tUPROPERTY(VisibleAnywhere, meta=(ClampMin="0", ClampMax))',
         },
-        { 'UPROPERTY(meta=(ClampMin="0"))', spec("EditAnywhere"), '\tUPROPERTY(EditAnywhere, meta=(ClampMin="0"))' },
+        { 'UPROPERTY(meta=(ClampMin="0"))', "UP::EditAnywhere", '\tUPROPERTY(EditAnywhere, meta=(ClampMin="0"))' },
     }) do
-        it(("insert %s%s into %s"):format(case[2].isMeta and "meta " or "", case[2].text, case[1]), function()
-            complete(case[1], completions("EditAnywhere"), nil).cb(case[2])
+        it(("insert %s into %s"):format(case[2], case[1]), function()
+            pick(complete(case[1], completions("EditAnywhere"), completions("ClampMin", "ClampMax")), case[2])
             assert.are.equal(case[3], vim.api.nvim_get_current_line())
             local cursor = vim.api.nvim_win_get_cursor(0)
             assert.are.equal(MACRO_ROW, cursor[1])
-            assert.is_truthy(case[3]:sub(1, cursor[2]):match(vim.pesc(case[2].text) .. "[,)]?%s?$"))
+            local text = case[2]:match("::(.*)$")
+            assert.is_truthy(case[3]:sub(1, cursor[2]):match(vim.pesc(text) .. "[,)]?%s?$"))
         end)
     end
 end)

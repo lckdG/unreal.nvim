@@ -1,4 +1,5 @@
 :Unreal	unreal.txt	/*:Unreal*
+:Unreal-Asset-Hex	unreal.txt	/*:Unreal-Asset-Hex*
 :Unreal-Build-Clangd	unreal.txt	/*:Unreal-Build-Clangd*
 :Unreal-Build-CleanEditor	unreal.txt	/*:Unreal-Build-CleanEditor*
 :Unreal-Build-Config	unreal.txt	/*:Unreal-Build-Config*
@@ -19,6 +20,7 @@
 :Unreal-Search-Files	unreal.txt	/*:Unreal-Search-Files*
 :Unreal-Search-Grep	unreal.txt	/*:Unreal-Search-Grep*
 unreal-commands	unreal.txt	/*unreal-commands*
+unreal-commands-asset	unreal.txt	/*unreal-commands-asset*
 unreal-commands-build	unreal.txt	/*unreal-commands-build*
 unreal-commands-code	unreal.txt	/*unreal-commands-code*
 unreal-commands-engine	unreal.txt	/*unreal-commands-engine*

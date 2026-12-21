@@ -100,7 +100,7 @@ describe("commands", function()
     end)
 
     for _, case in ipairs({
-        { "Unreal ", { "Build", "Code", "Engine", "Project", "Search" } },
+        { "Unreal ", { "Asset", "Build", "Code", "Engine", "Project", "Search" } },
         { "Unreal Bu", { "Build" } },
         { "Unreal Build ", { "Clangd", "CleanEditor", "Config", "Editor" } },
         { "Unreal Code ", { "Impl", "Macro", "SwitchSourceHeader" } },
@@ -134,15 +134,12 @@ describe("setup() extensions", function()
     before_each(function()
         h.stub(require("unreal.engine"), "init", function() end)
         h.stub(require("unreal.project"), "init", function() end)
-        h.stub(ui, "provider", ui.provider)
     end)
 
     after_each(function()
         h.reset()
         pcall(vim.api.nvim_del_user_command, "Unreal")
         pcall(vim.api.nvim_del_augroup_by_name, "unreal.nvim.treesitter")
-        package.loaded["telescope"] = nil
-        package.loaded["telescope.config"] = nil
     end)
 
     for _, case in ipairs({ { true, { { {} } } }, { false, {} } }) do
@@ -156,14 +153,14 @@ describe("setup() extensions", function()
     it("setup() twice -> telescope ignores applied once, still the provider", function()
         local calls = {}
         local values = { file_ignore_patterns = {} }
-        package.loaded["telescope"] = {}
-        package.loaded["telescope.config"] = {
+        h.stub(package.loaded, "telescope", {})
+        h.stub(package.loaded, "telescope.config", {
             values = values,
             set_defaults = function(defaults)
                 table.insert(calls, defaults)
                 values.file_ignore_patterns = defaults.file_ignore_patterns
             end,
-        }
+        })
         local opts = { extensions = { telescope = { ignores = { "%.uasset" } } } }
         require("unreal").setup(opts)
         require("unreal").setup(opts)
@@ -189,7 +186,6 @@ describe("treesitter.Hijack", function()
     after_each(function()
         h.reset()
         pcall(vim.api.nvim_del_augroup_by_name, "unreal.nvim.treesitter")
-        package.loaded["nvim-treesitter.parsers"] = nil
     end)
 
     it("nil opts -> no TSUpdate autocmd", function()
@@ -198,7 +194,7 @@ describe("treesitter.Hijack", function()
     end)
 
     it("TSUpdate overrides the cpp parser", function()
-        package.loaded["nvim-treesitter.parsers"] = {}
+        h.stub(package.loaded, "nvim-treesitter.parsers", {})
         treesitter.Hijack({ url = "https://example.com/grammar", revision = "abc" })
         assert.are.equal(1, tsupdate_autocmds())
         vim.api.nvim_exec_autocmds("User", { pattern = "TSUpdate" })
