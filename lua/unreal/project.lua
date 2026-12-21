@@ -328,6 +328,11 @@ function M.BuildEditorClean()
                 local projectName = vim.fn.fnamemodify(uprojectPath, ":t:r")
                 local projectEditor = projectName .. "Editor"
 
+                local message = "Delete " .. projectEditor .. "'s build output and compile everything again?"
+                if vim.fn.confirm(message, "Yes\nNo", 2) ~= 1 then
+                    return
+                end
+
                 local commandParts = {
                     buildTool,
                     projectEditor,
