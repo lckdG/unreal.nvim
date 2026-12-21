@@ -2,47 +2,27 @@ local h = dofile("tests/helpers.lua")
 local telescope = require("unreal.extensions.telescope")
 local ui = require("unreal.ui")
 
-local fake_modules = {
-    "telescope",
-    "telescope.config",
-    "telescope.builtin",
-    "telescope.pickers",
-    "telescope.finders",
-    "telescope.previewers",
-    "telescope.actions",
-    "telescope.actions.state",
-}
-
 local function fake_telescope(existing)
     local calls = {}
-    package.loaded["telescope"] = {}
+    h.stub(package.loaded, "telescope", {})
     local values = {
         file_ignore_patterns = existing,
         generic_sorter = function()
             return {}
         end,
     }
-    package.loaded["telescope.config"] = {
+    h.stub(package.loaded, "telescope.config", {
         values = values,
         set_defaults = function(...)
             table.insert(calls, { ... })
             values.file_ignore_patterns = (...).file_ignore_patterns
         end,
-    }
+    })
     return calls
 end
 
 describe("extensions.telescope", function()
-    before_each(function()
-        h.stub(ui, "provider", ui.provider)
-    end)
-
-    after_each(function()
-        h.reset()
-        for _, name in ipairs(fake_modules) do
-            package.loaded[name] = nil
-        end
-    end)
+    after_each(h.reset)
 
     describe("AppendIgnorePatterns", function()
         it("appends to the user's patterns", function()
@@ -100,14 +80,14 @@ describe("extensions.telescope", function()
         before_each(function()
             fake_telescope({})
             finds, greps = {}, {}
-            package.loaded["telescope.builtin"] = {
+            h.stub(package.loaded, "telescope.builtin", {
                 find_files = function(o)
                     table.insert(finds, o)
                 end,
                 live_grep = function(o)
                     table.insert(greps, o)
                 end,
-            }
+            })
             telescope.setup({})
         end)
 
@@ -140,35 +120,35 @@ describe("extensions.telescope", function()
         before_each(function()
             fake_telescope({})
             spec, selected, replaced = nil, nil, nil
-            package.loaded["telescope.pickers"] = {
+            h.stub(package.loaded, "telescope.pickers", {
                 new = function(_, s)
                     spec = s
                     return { find = function() end }
                 end,
-            }
-            package.loaded["telescope.finders"] = {
+            })
+            h.stub(package.loaded, "telescope.finders", {
                 new_table = function(t)
                     return t
                 end,
-            }
-            package.loaded["telescope.previewers"] = {
+            })
+            h.stub(package.loaded, "telescope.previewers", {
                 new_buffer_previewer = function(o)
                     return o
                 end,
-            }
-            package.loaded["telescope.actions"] = {
+            })
+            h.stub(package.loaded, "telescope.actions", {
                 close = function() end,
                 select_default = {
                     replace = function(_, fn)
                         replaced = fn
                     end,
                 },
-            }
-            package.loaded["telescope.actions.state"] = {
+            })
+            h.stub(package.loaded, "telescope.actions.state", {
                 get_selected_entry = function()
                     return selected
                 end,
-            }
+            })
         end)
 
         local function pick(items, index)
