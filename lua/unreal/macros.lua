@@ -83,7 +83,7 @@ function M.CompleteMacro()
             if entry == nil then
                 return
             end
-            addMacro(macroNode, entry)
+            addMacro(macroNode, entry.value)
         end)
     end, function() end)
 end
