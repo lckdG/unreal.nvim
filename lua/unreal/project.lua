@@ -11,6 +11,12 @@ local M = {}
 M.ProjectRoot = nil
 M.UprojectPath = nil
 
+---@param tools unreal.EngineTools?
+---@return string? path the RunUBT script, else the engine's Build script
+local function getBuildTool(tools)
+    return tools and (tools.UnrealBuildTool or tools.BuildScript)
+end
+
 local function sendToQuickfix(errors)
     if errors and #errors > 0 then
         vim.fn.setqflist(errors, " ")
@@ -152,11 +158,10 @@ function M.RebuildClangd()
     M.EnsureUproject(function()
         local uprojectPath = M.UprojectPath
         engine.FindEngineTools(uprojectPath, function(tools)
-            if tools and tools.UnrealBuildTool then
+            local buildTool = getBuildTool(tools)
+            if buildTool then
                 local projectName = vim.fn.fnamemodify(uprojectPath, ":t:r")
                 local projectEditor = projectName .. "Editor"
-
-                local buildTool = tools.UnrealBuildTool
 
                 local commandParts = {
                     buildTool,
@@ -285,11 +290,10 @@ function M.BuildEditor()
     M.EnsureUproject(function()
         local uprojectPath = M.UprojectPath
         engine.FindEngineTools(uprojectPath, function(tools)
-            if tools and tools.UnrealBuildTool then
+            local buildTool = getBuildTool(tools)
+            if buildTool then
                 local projectName = vim.fn.fnamemodify(uprojectPath, ":t:r")
                 local projectEditor = projectName .. "Editor"
-
-                local buildTool = tools.UnrealBuildTool
 
                 local commandParts = {
                     buildTool,
@@ -318,11 +322,10 @@ function M.BuildEditorClean()
     M.EnsureUproject(function()
         local uprojectPath = M.UprojectPath
         engine.FindEngineTools(uprojectPath, function(tools)
-            if tools and tools.UnrealBuildTool then
+            local buildTool = getBuildTool(tools)
+            if buildTool then
                 local projectName = vim.fn.fnamemodify(uprojectPath, ":t:r")
                 local projectEditor = projectName .. "Editor"
-
-                local buildTool = tools.UnrealBuildTool
 
                 local commandParts = {
                     buildTool,

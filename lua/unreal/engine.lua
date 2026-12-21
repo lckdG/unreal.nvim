@@ -246,6 +246,21 @@ function M.ParseUbtPath(engineDir)
     return helpers.path.Exists(path), path
 end
 
+function M.ParseBuildScriptPath(engineDir)
+    if engineDir == nil then
+        return false, nil
+    end
+
+    local buildScript
+    if platform ~= "Win64" then
+        buildScript = vim.fs.joinpath(engineDir, "Engine", "Build", "BatchFiles", platform, "Build.sh")
+    else
+        buildScript = vim.fs.joinpath(engineDir, "Engine", "Build", "BatchFiles", "Build.bat")
+    end
+
+    return helpers.path.Exists(buildScript), buildScript
+end
+
 function M.IsRootEngineDirValid(engineDir)
     local version = M.GetEngineVersion(engineDir)
     return version and version ~= "0.0.0"
@@ -470,14 +485,19 @@ function M.RetrieveTools(engineDir)
         BuildConfig = M.ParseBuildConfiguration(engineDir),
     }
 
+    local engineOk, engineExe = M.GetExecuteCmd(engineDir)
+    if engineOk then
+        result.EngineExe = engineExe
+    end
+
     local ubtOk, ubtPath = M.ParseUbtPath(engineDir)
     if ubtOk then
         result.UnrealBuildTool = ubtPath
     end
 
-    local engineOk, engineExe = M.GetExecuteCmd(engineDir)
-    if engineOk then
-        result.EngineExe = engineExe
+    local buildScriptOk, buildScriptPath = M.ParseBuildScriptPath(engineDir)
+    if buildScriptOk then
+        result.BuildScript = buildScriptPath
     end
 
     return result

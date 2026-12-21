@@ -50,6 +50,7 @@
 ---@field BuildConfig string?
 ---@field EngineExe string[]?
 ---@field UnrealBuildTool string?
+---@field BuildScript string?
 
 ---@class (exact) unreal.EngineSourceScripts
 ---@field Setup string
