@@ -352,6 +352,41 @@ function M.BuildEditorClean()
     end)
 end
 
+---`:Unreal Build ProjectFiles`: generate IDE project files for the `.uproject` (Visual Studio,
+---Xcode, Makefile, ... by platform) with UnrealBuildTool, like the engine's `GenerateProjectFiles`
+---script but without needing it. Runs in a terminal split through the same `RunUBT` / `Build` script
+---as `Build Clangd`. Extra UnrealBuildTool arguments (e.g. `-VSCode`, `-engine`) come from the
+---`projectfiles_build_args` option. Shows an error with the exit code if it fails.
+function M.GenerateProjectFiles()
+    M.EnsureUproject(function()
+        local uprojectPath = M.UprojectPath
+        engine.FindEngineTools(uprojectPath, function(tools)
+            local buildTool = getBuildTool(tools)
+            if buildTool then
+                local commandParts = vim.iter({
+                    { buildTool, "-projectfiles" },
+                    config.GetProjectFilesBuildArgs(),
+                    { "-project=" .. uprojectPath, "-game" },
+                })
+                    :flatten()
+                    :totable()
+
+                require("unreal.job").Start(commandParts, function(code, errors)
+                    if code ~= 0 then
+                        helpers.log.Notify("Generate project files failed (" .. code .. ")", logLevel.ERROR)
+                        sendToQuickfix(errors)
+                        return
+                    end
+
+                    helpers.log.Notify("Project files generated!", logLevel.INFO)
+                end)
+            else
+                helpers.log.Notify("Unable to retrieve engine tools!", logLevel.ERROR)
+            end
+        end)
+    end)
+end
+
 function M.ReadLogs()
     M.EnsureUproject(function()
         local projectDir = vim.fs.dirname(M.UprojectPath)
