@@ -23,6 +23,14 @@ describe("config", function()
         end)
     end
 
+    for _, case in ipairs({ { { "-VSCode" }, { "-VSCode" } }, { vim.NIL, {} } }) do
+        it("GetProjectFilesBuildArgs with " .. vim.inspect(case[1]) .. " -> " .. vim.inspect(case[2]), function()
+            config.config()
+            config.opts.projectfiles_build_args = case[1] ~= vim.NIL and case[1] or nil
+            assert.are.same(case[2], config.GetProjectFilesBuildArgs())
+        end)
+    end
+
     describe("IsExtensionEnabled", function()
         for _, case in ipairs({ { true, true }, { {}, true }, { false, false } }) do
             it(vim.inspect(case[1]) .. " -> " .. tostring(case[2]), function()
@@ -57,6 +65,7 @@ describe("commands", function()
         ["Project CrashTrace"] = { "unreal.project", "ParseCrashTrace" },
         ["Build Clangd"] = { "unreal.project", "RebuildClangd" },
         ["Build Config"] = { "unreal.project", "EditBuildConfiguration" },
+        ["Build ProjectFiles"] = { "unreal.project", "GenerateProjectFiles" },
         ["Code Impl"] = { "unreal.impl", "ImplementFunction" },
         ["Code Macro"] = { "unreal.macros", "CompleteMacro" },
         ["Code SwitchSourceHeader"] = { "unreal.search", "SwitchSourceHeader" },
@@ -102,7 +111,7 @@ describe("commands", function()
     for _, case in ipairs({
         { "Unreal ", { "Asset", "Build", "Code", "Engine", "Project", "Search" } },
         { "Unreal Bu", { "Build" } },
-        { "Unreal Build ", { "Clangd", "CleanEditor", "Config", "Editor" } },
+        { "Unreal Build ", { "Clangd", "CleanEditor", "Config", "Editor", "ProjectFiles" } },
         { "Unreal Code ", { "Impl", "Macro", "SwitchSourceHeader" } },
         { "Unreal Code M", { "Macro" } },
         { "Unreal Engine ", { "Build", "Checkout", "ClearPath", "SetPath" } },

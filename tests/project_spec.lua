@@ -552,6 +552,76 @@ describe("project", function()
         end)
     end)
 
+    describe("GenerateProjectFiles", function()
+        before_each(function()
+            vim.fn.setqflist({}, "f")
+        end)
+
+        local function run(code, chunks)
+            return h.run_job(project.GenerateProjectFiles, code, chunks)
+        end
+
+        it("no engine tools -> error, UBT not called", function()
+            h.project({ ["Game.uproject"] = {} })
+            use_tools(false)
+            local state = run(0)
+            assert.are.equal(0, #state.calls)
+            assert.is_true(h.notified(notes, ERROR))
+        end)
+
+        it("UnrealBuildTool missing -> error, UBT not called", function()
+            h.project({ ["Game.uproject"] = {} })
+            use_tools({ UnrealBuildTool = vim.NIL })
+            local state = run(0)
+            assert.are.equal(0, #state.calls)
+            assert.is_true(h.notified(notes, ERROR))
+        end)
+
+        it("RunUBT missing -> runs the Build script", function()
+            h.project({ ["Game.uproject"] = {} })
+            use_tools({ UnrealBuildTool = vim.NIL, BuildScript = "/ue/Build.sh" })
+            local state = run(0)
+            assert.are.equal("/ue/Build.sh", state.calls[1].cmd[1])
+        end)
+
+        it("runs RunUBT -projectfiles via jobstart in a terminal with an argument list", function()
+            local root = h.project({ ["Game.uproject"] = {} })
+            config.opts.projectfiles_build_args = { "-VSCode", "-engine" }
+            local state = run(0)
+            assert.are.same({
+                "/ue/" .. UBT,
+                "-projectfiles",
+                "-VSCode",
+                "-engine",
+                "-project=" .. root .. "/Game.uproject",
+                "-game",
+            }, state.calls[1].cmd)
+            assert.is_true(state.calls[1].opts.term)
+        end)
+
+        it("2 uprojects, choose 2 -> UBT gets the second project", function()
+            h.project({ ["A/A.uproject"] = {}, ["B/B.uproject"] = {} })
+            local selects = h.use_select(2)
+            local state = run(0)
+            local second = selects[1].items[2].value
+            assert.is_true(vim.tbl_contains(state.calls[1].cmd, "-project=" .. second))
+        end)
+
+        it("exit code 0 -> success notify", function()
+            h.project({ ["Game.uproject"] = {} })
+            local state = run(0)
+            assert.is_nil(state.callback_error)
+            assert.is_true(h.notified(notes, vim.log.levels.INFO))
+        end)
+
+        it("exit code != 0 -> error with exit code", function()
+            h.project({ ["Game.uproject"] = {} })
+            local state = run(6)
+            assert.is_nil(state.callback_error)
+            assert.is_true(h.notified(notes, ERROR, "(6)"))
+        end)
+    end)
+
     describe("EditUproject", function()
         local function current_file()
             return vim.api.nvim_buf_get_name(0)
